@@ -18,8 +18,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File C:\install.ps1 -HermesHome "
 if ($LASTEXITCODE -ne 0) { throw "El instalador fallo ($LASTEXITCODE)" }
 
 $cmd = Get-ChildItem $root -Recurse -File -Include hermes.exe, hermes.cmd |
+       Where-Object FullName -notlike '*\cache\*' |
        Where-Object { $_.Directory.Name -in 'bin', 'Scripts' } |
-       Sort-Object { $_.Directory.Name -ne 'bin' } | Select-Object -First 1
+       Sort-Object { $_.FullName -notlike "$root\app\.hermes\bin\*" }, { $_.Directory.Name -ne 'bin' } | Select-Object -First 1
 if (-not $cmd) { throw 'No se encontro el lanzador de hermes' }
 
 @"
