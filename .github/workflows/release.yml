@@ -1,0 +1,31 @@
+name: Hermes portable
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Probar el ZIP recien extraido
+        shell: powershell
+        run: |
+          Rename-Item C:\HermesPortable C:\HermesPortable.build
+          tar.exe -x -f C:\out\Hermes-portable-win-x64.zip -C C:\
+          C:\HermesPortable\hermes.bat --version
+          if ($LASTEXITCODE -ne 0) { throw 'El ZIP no funciona' }
+      - name: Publicar release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-Item C:\out\Hermes-portable-win-x64.zip
+          if ($zip.Length -ge 2GB) {
+            7z a -v1900m C:\out\parts\Hermes-portable.7z C:\HermesPortable
+            $files = (Get-ChildItem C:\out\parts).FullName
+          } else { $files = $zip.FullName }
+          gh release create "build-${{ github.run_number }}" $files --title "Hermes portable ${{ github.run_number }}" --notes "Extraer en C:\"
