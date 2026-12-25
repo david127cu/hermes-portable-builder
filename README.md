@@ -1,7 +1,5 @@
 # Hermes portable para Windows (x64)
 
-Proyecto no oficial. Sin probar todavia: revisa el primer build.
-
 ## Compilar con GitHub Actions (recomendado)
 1. Crea un repositorio y sube estos archivos (incluida la carpeta .github).
 2. Actions > Hermes portable > Run workflow.
